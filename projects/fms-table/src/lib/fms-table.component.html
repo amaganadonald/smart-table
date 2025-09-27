@@ -1,0 +1,148 @@
+<div class="p-4">
+      <h1 class="text-xl font-bold mb-4">Tableau Utilisateurs</h1>  
+      <div class="flex gap-4 mb-4">
+        <input
+          type="text"
+          placeholder="Filtrer par nom"
+          class="border rounded px-2 py-1 w-48"
+        />
+        <input
+          type="text"
+          placeholder="Filtrer par email"
+          class="border rounded px-2 py-1 w-48"
+        />
+        <select
+          class="border rounded px-2 py-1"
+        >
+          <option value="">Tous les rôles</option>
+          <option *ngFor="let role of columns" [value]="role">{{ role }}</option>
+        </select>
+</div>
+<table class="min-w-full divide-y divide-gray-200 mx-auto border-amber-200 border max-w-sm items-center gap-x-4 rounded-xl bg-white p-6 shadow-lg outline outline-black/5 dark:bg-slate-800 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10 ">
+  <thead>
+    <tr>
+       <th class="p-2 text-center">
+        <input
+          type="checkbox"
+          [checked]="isAllSelected()"
+          (change)="toggleSelectAll()"
+        />
+      </th>
+      <th *ngFor="let col of columns" class="px-4 py-2 text-left text-sm font-medium text-gray-700">
+        <div class="flex items-center space-x-2">
+          <span>{{ col.label }}</span>
+
+          <!-- Bouton de tri -->
+          <button (click)="onSort(col.key)"
+                  class="text-gray-500 hover:text-blue-600 transition duration-150">
+            <ng-container *ngIf="sortKey === col.key">
+            <span *ngIf="sortDirection === 'asc'" class="bg-amber-200 text-sm">
+               <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v13m0-13 4 4m-4-4-4 4"/>
+              </svg>
+            </span>
+              <span *ngIf="sortDirection === 'desc'" class="material-symbols-outlined text-sm">
+                <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V5m0 14-4-4m4 4 4-4"/>
+                </svg>
+
+
+              </span>
+            </ng-container>
+            <span *ngIf="sortDirection === null || sortKey != col.key" class="material-symbols-outlined text-sm">
+               <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24">
+              <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19V5m0 14-4-4m4 4 4-4"/>
+            </svg>
+            </span>
+          </button>
+          @if (col.filter) {
+           <button (click)="openFilter(col, $event)">
+              <span 
+                class="w-4 h-4 cursor-pointer" 
+                [ngClass]="hasActiveFilter(col.key) ? 'text-blue-600' : 'text-gray-800'"
+              >
+                <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                    width="24" height="24" fill="none" viewBox="0 0 24 24">
+                  <path stroke="currentColor" stroke-linecap="round" stroke-width="2"
+                        d="M18.796 4H5.204a1 1 0 0 0-.753 1.659l5.302 6.058a1 1 0 0 1 .247.659v4.874a.5.5 0 0 0 .2.4l3 2.25a.5.5 0 0 0 .8-.4v-7.124a1 1 0 0 1 .247-.659l5.302-6.059c.566-.646.106-1.658-.753-1.658Z"/>
+                </svg>
+              </span>
+            </button>
+
+          }
+        </div>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let row of filteredData" class="border-b-amber-200 border-b hover:bg-gray-50" [class.bg-blue-50]="isSelected(row)">
+       <!-- Checkbox ligne -->
+      <td class="p-2 text-center">
+        <input
+          type="checkbox"
+          [checked]="isSelected(row)"
+          (change)="toggleSelection(row)"
+        />
+      </td>
+      <td *ngFor="let col of columns" class="py-2 px-4">
+        {{ row[col.key] }}
+      </td>
+    </tr>
+  </tbody>
+</table>
+ </div>
+<!--
+<div class="p-4">
+      <h1 class="text-xl font-bold mb-4">Tableau Utilisateurs</h1>
+
+  
+      <div class="flex gap-4 mb-4">
+        <input
+          type="text"
+          [(ngModel)]="filters.name"
+          placeholder="Filtrer par nom"
+          class="border rounded px-2 py-1 w-48"
+        />
+        <input
+          type="text"
+          [(ngModel)]="filters.email"
+          placeholder="Filtrer par email"
+          class="border rounded px-2 py-1 w-48"
+        />
+        <select
+          [(ngModel)]="filters.role"
+          class="border rounded px-2 py-1"
+        >
+          <option value="">Tous les rôles</option>
+          <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+        </select>
+      </div>
+
+
+      <div class="overflow-x-auto border rounded">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">ID</th>
+              <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Nom</th>
+              <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Email</th>
+              <th class="px-4 py-2 text-left text-sm font-medium text-gray-700">Rôle</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr
+              *ngFor="let user of filteredUsers()"
+              class="hover:bg-gray-50 transition-colors"
+            >
+              <td class="px-4 py-2 text-sm text-gray-700">{{ user.id }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700">{{ user.name }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700">{{ user.email }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700">{{ user.role }}</td>
+            </tr>
+            <tr *ngIf="filteredUsers().length === 0">
+              <td colspan="4" class="px-4 py-2 text-center text-gray-500">Aucun résultat</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>-->
